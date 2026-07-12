@@ -1,119 +1,51 @@
 import SwiftUI
-
 struct PetAvatarView: View {
     let pet: Pet
     var size: CGFloat = 220
     var animated = true
-    @State private var bob = false
-    @State private var blink = false
-
-    private var baseColor: Color {
-        switch pet.kind {
-        case .dog: return Color(red: 0.86, green: 0.58, blue: 0.27)
-        case .cat: return Color(red: 0.55, green: 0.48, blue: 0.75)
-        case .rabbit: return Color(red: 0.93, green: 0.76, blue: 0.80)
-        case .hamster: return Color(red: 0.94, green: 0.72, blue: 0.34)
-        }
-    }
-
-    var body: some View {
+    var action: PetAction = .idle
+    @State private var bounce=false
+    @State private var blink=false
+    private var fur:Color { switch pet.kind {case .dog:return Color(red:0.78,green:0.48,blue:0.22);case .cat:return Color(red:0.52,green:0.50,blue:0.68);case .rabbit:return Color(red:0.94,green:0.80,blue:0.83);case .hamster:return Color(red:0.88,green:0.64,blue:0.28)}}
+    var body:some View {
         ZStack {
-            Circle().fill(Color.white.opacity(0.35)).frame(width: size, height: size)
-            Circle().fill(baseColor.opacity(0.20)).frame(width: size * 0.88, height: size * 0.88)
-                .blur(radius: 2)
-
-            if pet.kind == .rabbit {
-                ear(x: -0.20, rotation: -8)
-                ear(x: 0.20, rotation: 8)
-            } else if pet.kind == .cat {
-                catEar(x: -0.25, rotation: -15)
-                catEar(x: 0.25, rotation: 15)
-            } else if pet.kind == .dog {
-                dogEar(x: -0.29, rotation: 15)
-                dogEar(x: 0.29, rotation: -15)
-            } else {
-                hamsterEar(x: -0.28)
-                hamsterEar(x: 0.28)
-            }
-
-            Circle().fill(baseColor).frame(width: size * 0.62, height: size * 0.58)
-                .overlay(face)
-                .shadow(color: baseColor.opacity(0.28), radius: 12, y: 8)
-
+            if pet.kind == .dog { Capsule().fill(fur.opacity(0.8)).frame(width:size*0.18,height:size*0.42).rotationEffect(.degrees(-38)).offset(x:size*0.35,y:size*0.18) }
+            if pet.kind == .cat { Capsule().fill(fur).frame(width:size*0.12,height:size*0.48).rotationEffect(.degrees(30)).offset(x:size*0.38,y:size*0.10) }
+            bodyShape
+            legs
+            head
             accessory
-                .offset(y: -size * 0.28)
-        }
-        .frame(width: size, height: size)
-        .offset(y: bob ? -5 : 5)
-        .rotationEffect(.degrees(bob ? 1.4 : -1.4))
-        .onAppear {
-            guard animated else { return }
-            withAnimation(.easeInOut(duration: 1.7).repeatForever(autoreverses: true)) { bob = true }
-            blinkLoop()
-        }
+        }.frame(width:size,height:size)
+        .scaleEffect(action == .eating ? 0.98 : 1)
+        .rotationEffect(.degrees(action == .playing ? (bounce ? 5:-5):0))
+        .offset(y: bounce ? -7:4)
+        .onAppear{ if animated {withAnimation(.easeInOut(duration:0.75).repeatForever(autoreverses:true)){bounce=true}; blinkLoop()}}
     }
-
-    private var face: some View {
-        VStack(spacing: size * 0.035) {
-            HStack(spacing: size * 0.15) {
-                eye
-                eye
-            }
-            ZStack {
-                Circle().fill(Color.black.opacity(0.78)).frame(width: size * 0.055, height: size * 0.045)
-                Capsule().stroke(Color.black.opacity(0.65), lineWidth: 2).frame(width: size * 0.15, height: size * 0.07).offset(y: size * 0.045)
-            }
-        }
-        .offset(y: size * 0.03)
+    private var bodyShape:some View { Ellipse().fill(fur).frame(width:size*0.58,height:size*0.56).offset(y:size*0.18).shadow(color:.black.opacity(0.14),radius:8,y:8) }
+    private var legs:some View { HStack(spacing:size*0.20){Capsule().fill(fur).frame(width:size*0.16,height:size*0.28);Capsule().fill(fur).frame(width:size*0.16,height:size*0.28)}.offset(y:size*0.37) }
+    private var head:some View {
+        ZStack {
+            ears
+            Circle().fill(fur).frame(width:size*0.62,height:size*0.60)
+            if pet.kind == .hamster { HStack(spacing:size*0.28){Circle().fill(Color.white.opacity(.55)).frame(width:size*.16);Circle().fill(Color.white.opacity(.55)).frame(width:size*.16)}.offset(y:size*.08)}
+            VStack(spacing:size*.035){
+                HStack(spacing:size*.18){eye;eye}
+                Circle().fill(Color.black.opacity(.8)).frame(width:size*.055,height:size*.045)
+                if action == .eating { Text("〰").font(.system(size:size*.11,weight:.bold)) }
+                else if action == .sleeping { Text("﹏").font(.system(size:size*.10,weight:.bold)) }
+                else { Capsule().stroke(Color.black.opacity(.65),lineWidth:2).frame(width:size*.15,height:size*.07) }
+            }.offset(y:size*.035)
+        }.offset(y:-size*.09)
     }
-
-    private var eye: some View {
-        Capsule().fill(Color.black.opacity(0.82)).frame(width: size * 0.055, height: blink ? 2 : size * 0.075)
-            .animation(.easeOut(duration: 0.12), value: blink)
+    @ViewBuilder private var ears:some View {
+        if pet.kind == .rabbit { HStack(spacing:size*.18){ear;ear}.offset(y:-size*.27) }
+        else if pet.kind == .cat { HStack(spacing:size*.19){Triangle().fill(fur).frame(width:size*.25,height:size*.27);Triangle().fill(fur).frame(width:size*.25,height:size*.27)}.offset(y:-size*.20)}
+        else if pet.kind == .dog { HStack(spacing:size*.37){Capsule().fill(fur.opacity(.85)).frame(width:size*.20,height:size*.38).rotationEffect(.degrees(20));Capsule().fill(fur.opacity(.85)).frame(width:size*.20,height:size*.38).rotationEffect(.degrees(-20))}.offset(y:-size*.04)}
+        else { HStack(spacing:size*.30){Circle().fill(fur).frame(width:size*.22);Circle().fill(fur).frame(width:size*.22)}.offset(y:-size*.17)}
     }
-
-    private func blinkLoop() {
-        Task {
-            while animated {
-                try? await Task.sleep(nanoseconds: UInt64(Double.random(in: 2.2...4.2) * 1_000_000_000))
-                blink = true
-                try? await Task.sleep(nanoseconds: 140_000_000)
-                blink = false
-            }
-        }
-    }
-
-    private func ear(x: CGFloat, rotation: Double) -> some View {
-        Capsule().fill(baseColor).frame(width: size * 0.20, height: size * 0.48)
-            .overlay(Capsule().fill(Color.pink.opacity(0.45)).padding(size * 0.055))
-            .offset(x: size * x, y: -size * 0.28).rotationEffect(.degrees(rotation))
-    }
-    private func catEar(x: CGFloat, rotation: Double) -> some View {
-        Triangle().fill(baseColor).frame(width: size * 0.28, height: size * 0.28)
-            .offset(x: size * x, y: -size * 0.19).rotationEffect(.degrees(rotation))
-    }
-    private func dogEar(x: CGFloat, rotation: Double) -> some View {
-        Capsule().fill(baseColor.opacity(0.95)).frame(width: size * 0.22, height: size * 0.36)
-            .offset(x: size * x, y: -size * 0.10).rotationEffect(.degrees(rotation))
-    }
-    private func hamsterEar(x: CGFloat) -> some View {
-        Circle().fill(baseColor).frame(width: size * 0.23, height: size * 0.23)
-            .overlay(Circle().fill(Color.pink.opacity(0.35)).padding(size * 0.035))
-            .offset(x: size * x, y: -size * 0.16)
-    }
-
-    @ViewBuilder private var accessory: some View {
-        switch pet.selectedAccessory {
-        case "acc_bow": Text("🎀").font(.system(size: size * 0.20))
-        case "acc_crown": Text("👑").font(.system(size: size * 0.22))
-        case "acc_glasses": Text("🕶️").font(.system(size: size * 0.20)).offset(y: size * 0.31)
-        default: EmptyView()
-        }
-    }
+    private var ear:some View { Capsule().fill(fur).frame(width:size*.17,height:size*.48).overlay(Capsule().fill(.pink.opacity(.35)).padding(size*.045)) }
+    private var eye:some View { Capsule().fill(.black.opacity(.82)).frame(width:size*.06,height:(blink || action == .sleeping) ? 3:size*.08) }
+    @ViewBuilder private var accessory:some View { switch pet.selectedAccessory {case "acc_bow":Text("🎀").font(.system(size:size*.18)).offset(x:size*.24,y:-size*.30);case "acc_crown":Text("👑").font(.system(size:size*.22)).offset(y:-size*.39);case "acc_glasses":Text("🕶️").font(.system(size:size*.19)).offset(y:-size*.10);default:EmptyView()} }
+    private func blinkLoop(){Task{while animated{try? await Task.sleep(nanoseconds:2_500_000_000);blink=true;try? await Task.sleep(nanoseconds:150_000_000);blink=false}}}
 }
-
-struct Triangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path(); path.move(to: CGPoint(x: rect.midX, y: rect.minY)); path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY)); path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY)); path.closeSubpath(); return path
-    }
-}
+struct Triangle:Shape{func path(in r:CGRect)->Path{var p=Path();p.move(to:CGPoint(x:r.midX,y:r.minY));p.addLine(to:CGPoint(x:r.maxX,y:r.maxY));p.addLine(to:CGPoint(x:r.minX,y:r.maxY));p.closeSubpath();return p}}

@@ -24,11 +24,11 @@ struct OnboardingView: View {
         VStack(spacing: 24) {
             ZStack {
                 Circle().fill(Color.pawsyPurple.opacity(0.12)).frame(width: 270, height: 270).scaleEffect(pulse ? 1.05 : 0.95)
-                Text("🐾").font(.system(size: 125)).rotationEffect(.degrees(pulse ? 8 : -8))
+                PetAvatarView(pet: .starter(kind: .dog, name: "Pawsy"), size: 245).rotationEffect(.degrees(pulse ? 8 : -8))
             }.onAppear { withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { pulse = true } }
             VStack(spacing: 10) {
-                Text("Il tuo piccolo mondo di coccole").font(.largeTitle.weight(.black)).multilineTextAlignment(.center)
-                Text("Adotta, gioca, arreda e fai crescere i tuoi amici virtuali.").foregroundColor(.secondary).multilineTextAlignment(.center)
+                Text("Il tuo nuovo migliore amico").font(.largeTitle.weight(.black)).multilineTextAlignment(.center)
+                Text("Scegli il tuo cucciolo, dagli un nome e prenditi cura di lui ogni giorno.").foregroundColor(.secondary).multilineTextAlignment(.center)
             }.padding(.horizontal, 28)
             Button("Inizia l’avventura") { withAnimation(.spring()) { page = 1 } }.buttonStyle(PrimaryButtonStyle()).padding(.horizontal, 28)
         }
@@ -36,7 +36,7 @@ struct OnboardingView: View {
 
     private var adoption: some View {
         VStack(spacing: 20) {
-            Text("Scegli il tuo primo Pawsy").font(.largeTitle.weight(.black)).multilineTextAlignment(.center)
+            Text("Scegli il tuo nuovo amico").font(.largeTitle.weight(.black)).multilineTextAlignment(.center)
             Text("Potrai adottarne altri quando vuoi.").foregroundColor(.secondary)
             PetAvatarView(pet: .starter(kind: selectedKind, name: name), size: 220)
             HStack(spacing: 12) {

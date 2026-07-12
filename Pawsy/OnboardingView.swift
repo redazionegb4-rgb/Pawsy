@@ -43,8 +43,8 @@ struct OnboardingView: View {
                 }
 
                 Pet3DView(
-                    pet: .starter(kind: selectedKind, name: petName),
-                    action: .idle
+                    pet: Pet.starter(kind: selectedKind, name: petName),
+                    action: Pet3DAction.idle
                 )
                 .frame(height: 400)
 

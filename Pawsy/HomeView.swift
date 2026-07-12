@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var game: GameStore
-    @State private var action: Pet3DAction = .idle
+    @State private var action: Pet3DAction = Pet3DAction.idle
     @State private var actionMessage = "Tocca il tuo Pawsy per coccolarlo"
     @State private var resetTask: Task<Void, Never>?
 
@@ -27,7 +27,7 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                perform(.cuddling, message: "\(pet.name) adora le coccole!")
+                                perform(Pet3DAction.cuddling, message: "\(pet.name) adora le coccole!")
                                 game.cuddle()
                             }
 
@@ -90,19 +90,19 @@ struct HomeView: View {
     private var actionBar: some View {
         HStack(spacing: 8) {
             actionButton("Mangia", "fork.knife", .orange) {
-                perform(.eating, message: "Sta mangiando: il cibo diminuisce davvero")
+                perform(Pet3DAction.eating, message: "Sta mangiando: il cibo diminuisce davvero")
                 game.feed(item: GameStore.shopItems[0])
             }
             actionButton("Doccia", "shower.fill", .blue) {
-                perform(.showering, message: "Doccia in corso: acqua animata")
+                perform(Pet3DAction.showering, message: "Doccia in corso: acqua animata")
                 game.wash()
             }
             actionButton("Gioca", "tennisball.fill", .green) {
-                perform(.playing, message: "Sta rincorrendo la pallina")
+                perform(Pet3DAction.playing, message: "Sta rincorrendo la pallina")
                 game.finishMiniGame(score: 5)
             }
             actionButton("Dormi", "moon.fill", .purple) {
-                perform(.sleeping, message: "Si è addormentato nella cuccia")
+                perform(Pet3DAction.sleeping, message: "Si è addormentato nella cuccia")
                 game.sleep()
             }
         }
@@ -130,7 +130,7 @@ struct HomeView: View {
 
     private func perform(_ newAction: Pet3DAction, message: String) {
         resetTask?.cancel()
-        action = .idle
+        action = Pet3DAction.idle
         actionMessage = message
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
@@ -141,7 +141,7 @@ struct HomeView: View {
             try? await Task.sleep(nanoseconds: 4_600_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                action = .idle
+                action = Pet3DAction.idle
                 actionMessage = "Tocca il tuo Pawsy per coccolarlo"
             }
         }

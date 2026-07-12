@@ -1,4 +1,9 @@
 import SwiftUI
+
+enum PetAction {
+    case idle, eating, washing, playing, sleeping, cuddling
+}
+
 struct PetAvatarView: View {
     let pet: Pet
     var size: CGFloat = 220

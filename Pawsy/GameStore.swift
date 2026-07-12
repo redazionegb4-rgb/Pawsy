@@ -12,7 +12,7 @@ final class GameStore: ObservableObject {
     @Published var useDarkMode: Bool = false { didSet { save() } }
     @Published var toast: String?
 
-    private let saveKey = "pawsy.save.v2"
+    private let saveKey = "pawsy.save.3d.v1"
     private var isLoading = true
 
     static let shopItems: [ShopItem] = [

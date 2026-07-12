@@ -1,0 +1,25 @@
+PAWSY BUILD 7 — VERSIONE 3D SCENEKIT
+
+Questa build sostituisce la grafica 2D precedente con una scena 3D nativa:
+- Animale 3D stilizzato costruito con SceneKit
+- Anteprima 3D nella scelta iniziale
+- Stanza 3D con pavimento, parete, tappeto, cuccia e mobile
+- Doccia con sistema di particelle d’acqua
+- Cibo 3D che scompare boccone dopo boccone
+- Movimento della testa mentre mangia
+- Pallina 3D animata
+- Sonno nella cuccia con rotazione e scritta Zzz
+- Coccole con movimento della coda
+
+Compatibilità:
+- Xcode 15
+- iOS 16+
+- Nessun server
+- Nessun modello 3D esterno richiesto
+
+IMPORTANTE:
+È una versione 3D stilizzata realizzata interamente nel codice. Per una resa
+fotorealistica da produzione servono modelli professionali .usdz/.scn,
+texture, rigging e animazioni realizzate in Blender o Maya.
+Il progetto non può essere compilato con Xcode in questo ambiente, quindi
+la verifica finale deve essere eseguita sul Mac.

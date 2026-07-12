@@ -1,0 +1,20 @@
+PAWSY 1.0 — XCODE 15 / iOS 16+
+
+1. Apri Pawsy.xcodeproj con Xcode 15.
+2. Clicca sul progetto Pawsy nella colonna sinistra.
+3. In Signing & Capabilities scegli il tuo Team Apple Developer.
+4. Se il Bundle Identifier è già occupato, cambia com.dmb.pawsy con uno univoco.
+5. Seleziona il tuo iPhone o un simulatore e premi ▶︎.
+
+La build include:
+- Cane, gatto, coniglio e criceto disponibili dalla versione 1.0
+- Adozione di più animali e cambio animale attivo
+- Fame, felicità, pulizia, energia, livelli ed esperienza
+- Salvataggio automatico locale con UserDefaults
+- Negozio con cibo, accessori e arredi
+- Accessori indossabili
+- Missioni e premio giornaliero
+- Mini-giochi Treat Rush e Paw Memory
+- Animazioni del cucciolo, battito degli occhi, transizioni e feedback visivi
+- Modalità chiara/scura
+- Icona app 1024x1024 senza trasparenza
